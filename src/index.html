@@ -236,7 +236,7 @@
             </section>
 
             <!-- Latest Course -->
-            <section class=" mt-30 px-6 max-w-6xl mx-auto grid justify-center">
+            <section id="courses" class="mt-30 px-6 max-w-6xl mx-auto grid justify-center">
                 <div class="grid gap-2 ">
                     <h2 class="text-center font-bold text-4xl mt-[20px] md:text-left">Our Latest Courses</h2>
                     <div class="flex flex-col md:flex-row justify-between items-center mb-10">
@@ -249,7 +249,7 @@
 
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-between gap-8 mt-2">
+                <div id="course-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 justify-between gap-8 mt-2">
                     <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col hover:shadow-lg ">
                         <div class="bg-gray-200 flex justify-center items-center shadow-md">
                             <img src="assets/images/ui.png" alt="" class="w-full h-[250px]">
@@ -469,6 +469,81 @@
             menuBtn.textContent = mobileMenu.classList.contains('hidden') ? "☰" : "✕";
         });       
     </script>
+
+    <script>
+    const API_URL =
+        "https://educom-strapi-backend-production.up.railway.app";
+
+    async function loadCourses() {
+        const container =
+            document.getElementById("course-container");
+
+        try {
+            const response = await fetch(
+                `${API_URL}/api/blogs`,
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to load courses");
+            }
+
+            const result = await response.json();
+
+            const images = [
+                "assets/images/ui.png",
+                "assets/images/python.png",
+                "assets/images/digital.png"
+            ];
+
+            container.innerHTML = "";
+
+            result.data.forEach((course, index) => {
+                const card = document.createElement("div");
+
+                card.className =
+                    "bg-white rounded-xl shadow-md overflow-hidden flex flex-col hover:shadow-lg";
+
+                card.innerHTML = `
+                    <div class="bg-gray-200 flex justify-center items-center shadow-md">
+                        <img class="w-full h-[250px]" alt="">
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">
+                                Online Courses
+                            </p>
+
+                            <h3 class="font-bold text-lg text-slate-800 mb-2"></h3>
+
+                            <p class="text-[12px] text-gray-600 course-description"></p>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector("img").src =
+                    images[index % images.length];
+
+                card.querySelector("img").alt =
+                    course.course_name;
+
+                card.querySelector("h3").textContent =
+                    course.course_name;
+
+                card.querySelector(".course-description").textContent =
+                    course.description;
+
+                container.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("Strapi API Error:", error);
+        }
+    }
+
+    loadCourses();
+</script>
 
 </body>
 
